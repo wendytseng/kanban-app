@@ -26,6 +26,7 @@
   const categoryEl = document.getElementById("todo-category");
   const priorityEl = document.getElementById("todo-priority");
   const assigneeEl = document.getElementById("todo-assignee");
+  const dueDateEl = document.getElementById("todo-due-date");
 
   const listEls = {
     todo: document.getElementById("todo-list-todo"),
@@ -60,6 +61,30 @@
     return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   }
 
+  function normalizeDueDate(value) {
+    if (typeof value !== "string") {
+      return "";
+    }
+    const trimmed = value.trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? trimmed : "";
+  }
+
+  function formatDueDate(dateStr) {
+    return dateStr.replace(/-/g, "/");
+  }
+
+  function isDueTodayOrOverdue(dateStr) {
+    if (!dateStr) {
+      return false;
+    }
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    const todayStr = `${year}-${month}-${day}`;
+    return dateStr <= todayStr;
+  }
+
   function normalizeTask(raw) {
     if (!raw || typeof raw !== "object") {
       return null;
@@ -74,6 +99,7 @@
     const category = VALID_CATEGORIES.includes(raw.category) ? raw.category : "work";
     const priority = VALID_PRIORITIES.includes(raw.priority) ? raw.priority : "medium";
     const assignee = typeof raw.assignee === "string" ? raw.assignee.trim() : "";
+    const dueDate = normalizeDueDate(raw.dueDate);
     const createdAt =
       typeof raw.createdAt === "number" && Number.isFinite(raw.createdAt)
         ? raw.createdAt
@@ -81,7 +107,7 @@
     const id =
       typeof raw.id === "string" && raw.id.trim() ? raw.id.trim() : generateId();
 
-    return { id, text, category, priority, assignee, status, createdAt };
+    return { id, text, category, priority, assignee, dueDate, status, createdAt };
   }
 
   function loadTasks() {
@@ -116,7 +142,7 @@
     return b.createdAt - a.createdAt;
   }
 
-  function addTask(text, category, priority, assignee) {
+  function addTask(text, category, priority, assignee, dueDate) {
     const trimmedText = typeof text === "string" ? text.trim() : "";
     if (!trimmedText) {
       return false;
@@ -128,6 +154,7 @@
       category: VALID_CATEGORIES.includes(category) ? category : "work",
       priority: VALID_PRIORITIES.includes(priority) ? priority : "medium",
       assignee: typeof assignee === "string" ? assignee.trim() : "",
+      dueDate: normalizeDueDate(dueDate),
       status: "todo",
       createdAt: Date.now(),
     };
@@ -228,6 +255,13 @@
       meta.append(createBadge("badge badge-assignee", `負責人：${trimmedAssignee}`));
     }
 
+    if (task.dueDate) {
+      const dueClass = isDueTodayOrOverdue(task.dueDate)
+        ? "badge badge-due badge-due-urgent"
+        : "badge badge-due";
+      meta.append(createBadge(dueClass, formatDueDate(task.dueDate)));
+    }
+
     card.append(top, meta);
 
     card.addEventListener("dragstart", (event) => {
@@ -320,13 +354,17 @@
           inputEl.value,
           categoryEl ? categoryEl.value : "work",
           priorityEl ? priorityEl.value : "medium",
-          assigneeEl ? assigneeEl.value : ""
+          assigneeEl ? assigneeEl.value : "",
+          dueDateEl ? dueDateEl.value : ""
         );
 
         if (added) {
           inputEl.value = "";
           if (assigneeEl) {
             assigneeEl.value = "";
+          }
+          if (dueDateEl) {
+            dueDateEl.value = "";
           }
         }
 

@@ -153,7 +153,8 @@ body {
 
 .form-row-main input[type="text"]:focus,
 .field-group select:focus,
-.field-group input[type="text"]:focus {
+.field-group input[type="text"]:focus,
+.field-group input[type="date"]:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: var(--focus-ring);
@@ -209,7 +210,8 @@ body {
 }
 
 .field-group select,
-.field-group input[type="text"] {
+.field-group input[type="text"],
+.field-group input[type="date"] {
   height: 36px;
   padding: 0 10px;
   border: 1px solid var(--border-sand);
@@ -555,6 +557,19 @@ body {
   font-weight: 500;
 }
 
+.badge-due {
+  color: var(--assignee-text);
+  background-color: var(--assignee-bg);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge-due-urgent {
+  color: var(--priority-high-text);
+  background-color: var(--priority-high-bg);
+  font-weight: 600;
+}
+
 /* Empty hint */
 .empty-hint {
   margin: 0;
@@ -611,8 +626,14 @@ body {
     min-width: 0;
   }
 
-  .field-assignee {
+  .field-assignee,
+  .field-due-date {
     flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .field-due-date input[type="date"] {
+    flex: 1;
     min-width: 0;
   }
 
