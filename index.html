@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>待辦清單</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <h1>待辦清單</h1>
+      <p id="summary-text" class="summary-text">共 0 項 · To-do 0 · Process 0 · Done 0</p>
+    </header>
+
+    <form id="todo-form" class="add-form" novalidate>
+      <div class="form-row-main">
+        <input id="todo-input" type="text" placeholder="輸入待辦事項..." aria-label="任務內容" required>
+        <button type="submit" class="btn-add">新增</button>
+      </div>
+      <div class="form-row-meta">
+        <label class="field-group">
+          <span>分類</span>
+          <select id="todo-category" aria-label="任務分類">
+            <option value="work">工作</option>
+            <option value="life">生活</option>
+          </select>
+        </label>
+        <label class="field-group">
+          <span>優先程度</span>
+          <select id="todo-priority" aria-label="優先程度">
+            <option value="high">High</option>
+            <option value="medium" selected>Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </label>
+        <label class="field-group field-assignee">
+          <span>負責人</span>
+          <input id="todo-assignee" type="text" placeholder="負責人（選填）" aria-label="負責人">
+        </label>
+      </div>
+    </form>
+
+    <nav class="filters" aria-label="分類篩選">
+      <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">全部 <span id="count-all" class="filter-count">0</span></button>
+      <button type="button" class="filter-btn" data-filter="work" aria-pressed="false">工作 <span id="count-work" class="filter-count">0</span></button>
+      <button type="button" class="filter-btn" data-filter="life" aria-pressed="false">生活 <span id="count-life" class="filter-count">0</span></button>
+    </nav>
+
+    <main class="board" aria-label="任務看板">
+      <section class="column" data-status="todo" aria-label="To-do 欄位">
+        <div class="column-header">
+          <h2 class="column-title"><span class="column-dot" aria-hidden="true"></span>To-do</h2>
+          <span id="count-todo" class="column-count">0</span>
+        </div>
+        <div id="todo-list-todo" class="column-list" data-dropzone="todo"></div>
+      </section>
+
+      <section class="column" data-status="process" aria-label="Process 欄位">
+        <div class="column-header">
+          <h2 class="column-title"><span class="column-dot" aria-hidden="true"></span>Process</h2>
+          <span id="count-process" class="column-count">0</span>
+        </div>
+        <div id="todo-list-process" class="column-list" data-dropzone="process"></div>
+      </section>
+
+      <section class="column" data-status="done" aria-label="Done 欄位">
+        <div class="column-header">
+          <h2 class="column-title"><span class="column-dot" aria-hidden="true"></span>Done</h2>
+          <span id="count-done" class="column-count">0</span>
+        </div>
+        <div id="todo-list-done" class="column-list" data-dropzone="done"></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
